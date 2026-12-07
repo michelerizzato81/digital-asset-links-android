@@ -145,7 +145,10 @@ public abstract class URISourceVerifier {
                 throw new UnsupportedOperationException("Asset Links document fetch failed; actual=" + responseCode + ", expected=" + HttpURLConnection.HTTP_OK);
             }
             final String mimeType = URIConnection.getContentType();
-            if (!"application/json".equals(mimeType)) {
+            // HTTP media types are case-insensitive; parameters are not part of the type.
+            // Keep the JSON-only check and the existing UTF-8 decoding and trust validation.
+            final String mediaType = mimeType == null ? "" : mimeType.split(";", 2)[0].trim();
+            if (!"application/json".equalsIgnoreCase(mediaType)) {
                 throw new UnsupportedOperationException("Asset Links document type incorrect; actual=" + mimeType + ", expected=application/json");
             }
             StringBuilder documentBuilder = new StringBuilder();

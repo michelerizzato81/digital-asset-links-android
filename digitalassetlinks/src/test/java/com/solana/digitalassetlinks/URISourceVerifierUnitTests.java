@@ -83,6 +83,35 @@ public class URISourceVerifierUnitTests {
     }
 
     @Test
+    public void testJSONContentTypeWithCharset() throws URISourceVerifier.CouldNotVerifyException {
+        final ArrayList<MockWebContentServer.Content> content = new ArrayList<>();
+        content.add(new MockWebContentServer.Content(
+                URI.create("https://www.test.com/.well-known/assetlinks.json"),
+                HttpURLConnection.HTTP_OK, "application/json; charset=utf-8", "[]"));
+        new URISourceVerifierMockContentHarness(content).verify(URI.create("https://www.test.com"));
+    }
+
+    @Test
+    public void testJSONContentTypeCaseInsensitive() throws URISourceVerifier.CouldNotVerifyException {
+        final ArrayList<MockWebContentServer.Content> content = new ArrayList<>();
+        content.add(new MockWebContentServer.Content(
+                URI.create("https://www.test.com/.well-known/assetlinks.json"),
+                HttpURLConnection.HTTP_OK, "Application/JSON; charset=UTF-8", "[]"));
+        new URISourceVerifierMockContentHarness(content).verify(URI.create("https://www.test.com"));
+    }
+
+    @Test
+    public void testJSONLikeContentTypeRejected() {
+        final ArrayList<MockWebContentServer.Content> content = new ArrayList<>();
+        content.add(new MockWebContentServer.Content(
+                URI.create("https://www.test.com/.well-known/assetlinks.json"),
+                HttpURLConnection.HTTP_OK, "application/jsonp; charset=utf-8", "[]"));
+        final URISourceVerifierMockContentHarness verifier = new URISourceVerifierMockContentHarness(content);
+        assertThrows(URISourceVerifier.CouldNotVerifyException.class,
+                () -> verifier.verify(URI.create("https://www.test.com")));
+    }
+
+    @Test
     public void testHTTP204() {
         final ArrayList<MockWebContentServer.Content> mockWebContents = new ArrayList<>();
         mockWebContents.add(new MockWebContentServer.Content(URI.create(
